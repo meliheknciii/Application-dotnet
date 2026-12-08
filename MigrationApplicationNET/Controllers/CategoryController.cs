@@ -15,15 +15,15 @@ namespace MigrationApplicationNET.Controllers
             _repo = repo;
         }
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var products = _repo.GetAll();
+            var products = await _repo.GetAllAsync();
             return Ok(products);
         }
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var product = _repo.GetById(id);
+            var product = await _repo.GetByIdAsync(id);
             if (product == null)
             {
                 return NotFound();
@@ -31,21 +31,21 @@ namespace MigrationApplicationNET.Controllers
             return Ok(product);
         }
         [HttpPost]
-        public IActionResult Add(Category category)
+        public async Task<IActionResult> Add(Category category)
         {
-            _repo.Add(category);
+           await _repo.AddAsync(category);
             return Ok(category);
         }
         [HttpDelete]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            _repo.Delete(id);
-            return Ok();
+            var deleted =await _repo.DeleteAsync(id);
+            return deleted? NoContent() : NotFound();
         }
         [HttpPut]
-        public IActionResult Update(Category category)
+        public async Task<IActionResult> Update(Category category)
         {
-            _repo.Update(category);
+           await _repo.UpdateAsync(category);
             return Ok(category);
         }
     }

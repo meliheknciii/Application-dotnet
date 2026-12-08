@@ -1,4 +1,5 @@
-﻿using MigrationApplicationNET.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using MigrationApplicationNET.Data;
 using MigrationApplicationNET.Models;
 
 namespace MigrationApplicationNET.Repository
@@ -10,34 +11,37 @@ namespace MigrationApplicationNET.Repository
         {
             _context = context;
         }
-        public void Add(Category category)
+        public async Task AddAsync(Category category)
         {
             _context.Categories.Add(category);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void Delete(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            var value = _context.Categories.Find(id);
-            _context.Categories.Remove(value);
-            _context.SaveChanges();
+            var value = await _context.Categories.FindAsync(id);
+            if (value == null) return false;
+
+             _context.Categories.Remove(value);
+            await _context.SaveChangesAsync();
+            return true;
         }
 
-        public List<Category> GetAll()
+        public async Task<List<Category>> GetAllAsync()
         {
-            return _context.Categories.ToList();
+            return await _context.Categories.ToListAsync();
         }
 
-        public Category GetById(int id)
+        public async Task<Category> GetByIdAsync(int id)
         {
-            return _context.Categories.Find(id);
+            return await _context.Categories.FindAsync(id);
 
         }
 
-        public void Update(Category category)
+        public async Task UpdateAsync(Category category)
         {
             _context.Categories.Update(category);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
     }
 }

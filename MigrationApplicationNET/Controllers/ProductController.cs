@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using MigrationApplicationNET.Dto;
 using MigrationApplicationNET.Models;
 using MigrationApplicationNET.Repository;
 
@@ -14,39 +15,58 @@ namespace MigrationApplicationNET.Controllers
         {
             _repo = repo;
         }
+        // READ - HEPSI
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var products = _repo.GetAll();
-            return Ok(products);
-        }
-
-        [HttpGet("{id}")]
-        public IActionResult Details(int id)
-        {
-            var product = _repo.GetById(id);
-            if (product == null)
+            var products = await _repo.GetAllWithCategoryAsync();
+            var result = products.Select(p => new ProductListDto
             {
-                return NotFound();
-            }
-            return Ok(product);
+                Id = p.Id,
+                Name = p.Name,
+                Price=p.Price,
+                CategoryName = p.Category!.Name
+            });
+            return Ok(result);
+        }
+        // READ - TEK 
+        [HttpGet("{id}")]
+        public async Task<IActionResult> Details(int id)
+        {
+            var p = await _repo.GetDetailsAsync(id);
+            if (p == null) return NotFound();
+
+            return Ok(new ProductListDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Price = p.Price,
+                CategoryName = p.Category!.Name
+            });
         }
         [HttpPost]
-        public IActionResult Add(Product product)
+        public async Task<IActionResult> Add(ProductCreateDto dto)
         {
-            _repo.Add(product);
-            return Ok(product);
+            var product = new Product
+            {
+                Name = dto.Name,
+                Price = dto.Price,
+                CategoryId = dto.CategoryId
+            };
+
+            await _repo.AddAsync(product);
+            return CreatedAtAction(nameof(Details), new { id = product.Id }, product.Id);
         }
         [HttpDelete]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> DeleteAsync(int id)
         {
-            _repo.Delete(id);
+            await _repo.DeleteAsync(id);
             return Ok();
         }
         [HttpPut]
-        public IActionResult Update(Product product)
+        public async Task<IActionResult> UpdateAsync(Product product)
         {
-            _repo.Update(product);
+            await _repo.UpdateAsync(product);
             return Ok(product);
         }
     }

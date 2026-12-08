@@ -4,11 +4,13 @@ namespace MigrationApplicationNET.Repository
 {
     public interface IProductRepository
     {
-        List<Product> GetAll();
-        Product GetById(int id);
-        void Add(Product product);
-        void Update(Product product);
-        void Delete(int id);
+        Task<List<Product>> GetAllWithCategoryAsync(); // Listeleme (takipsiz + Include) 
+        Task<Product?> GetDetailsAsync(int id); // Tek kayit gosterme (takipsiz + Include)
+        Task<Product?> GetByIdAsync(int id); // Guncelleme ve silme islemleri icin (takipli) EF Core normal sartlarinda kullanilan fonksiyon
+        Task<List<Product>> GetAllAsync();
+        Task AddAsync(Product product);
+        Task UpdateAsync(Product product);
+        Task<bool> DeleteAsync(int id);
 
     }
 }
