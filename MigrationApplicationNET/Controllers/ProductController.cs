@@ -17,9 +17,9 @@ namespace MigrationApplicationNET.Controllers
         }
         // READ - HEPSI
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            var products = await _repo.GetAllWithCategoryAsync();
+            var products = await _repo.GetAllWithCategoryAsync(ct);
             var result = products.Select(p => new ProductListDto
             {
                 Id = p.Id,
@@ -31,9 +31,9 @@ namespace MigrationApplicationNET.Controllers
         }
         // READ - TEK 
         [HttpGet("{id}")]
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int id, CancellationToken ct = default)
         {
-            var p = await _repo.GetDetailsAsync(id);
+            var p = await _repo.GetDetailsAsync(id,ct);
             if (p == null) return NotFound();
 
             return Ok(new ProductListDto

@@ -33,10 +33,10 @@ namespace MigrationApplicationNET.Controllers
         [HttpPost]
         public async Task<IActionResult> Add(Category category)
         {
-           await _repo.AddAsync(category);
+            await _repo.AddAsync(category);
             return Ok(category);
         }
-        [HttpDelete]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             var deleted =await _repo.DeleteAsync(id);
@@ -46,7 +46,7 @@ namespace MigrationApplicationNET.Controllers
         public async Task<IActionResult> Update(Category category)
         {
            await _repo.UpdateAsync(category);
-            return Ok(category);
+           return Ok(category);
         }
     }
 }
